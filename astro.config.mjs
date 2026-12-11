@@ -5,7 +5,7 @@ import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
-	site: 'https://endernoke.me',
+	site: 'https://enderno.ke',
 	trailingSlash: 'ignore',
 	integrations: [mdx(), sitemap({ filter: (page) => !page.includes('/og/') })],
 	markdown: {
