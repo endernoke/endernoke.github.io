@@ -4,7 +4,7 @@ export type Entry = CollectionEntry<'entries'>;
 
 export const SITE = {
 	name: 'James Zheng',
-	url: 'https://endernoke.me',
+	url: 'https://enderno.ke',
 	description:
 		'James Zheng builds accessibility tools and open-source software, and writes about technology, people and places.',
 	resume:
