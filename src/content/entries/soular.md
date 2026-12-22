@@ -1,18 +1,16 @@
 ---
 title: Soular
 description: A social app where young volunteers and NGOs plan, run and share environmental initiatives together.
-blurb: A social app for young volunteers and NGOs organising environmental initiatives.
-lede: A social network for young people who want to do something for the environment.
 date: 2025-05-10
 kind: project
 featured: true
-tags: [react-native, supabase]
 stack: [React Native, Expo, Supabase, TypeScript]
-repo: endernoke/soular
-facts: React Native · Supabase · completed
+href: https://github.com/endernoke/soular
 image: ../../assets/projects/soular.png
 imageAlt: Promotional poster for Soular. Five overlapping smartphone mockups showcase features including climate events, community actions, learning resources, and a carbon footprint calculator. The title "Soular – The Climate Game Changer" appears prominently above, with a QR code linking to the app and St. Paul's College branding in the top-right corner.
 ---
+
+> I'll have to rewrite this soon...
 
 In an era of growing environmental concerns, while many teenagers are passionate about environmental causes, they lack a centralized hub to discover green events, share knowledge, and collaborate on eco-friendly initiatives. It's challenging to find and organize local clean-up drives, workshops, or community gardening projects. Information is scattered, and there's no easy way to connect with others who share the same passion for protecting our planet.
 

@@ -28,7 +28,7 @@ export const getPosts = async () => {
 	return posts.sort(newestFirst);
 };
 
-export const getProjects = async () => {
+const getAllProjects = async () => {
 	const projects = await getCollection(
 		'entries',
 		(e) => e.data.kind === 'project' && visible(e),
@@ -36,19 +36,28 @@ export const getProjects = async () => {
 	return projects.sort(newestFirst);
 };
 
+/** Projects with a page of their own. */
+export const getProjects = async () =>
+	(await getAllProjects()).filter((p) => !p.data.minor);
+
+/** "Other stuff": no page, the title links out (see `href`). */
+export const getOtherProjects = async () =>
+	(await getAllProjects()).filter((p) => p.data.minor);
+
 export const entryUrl = (entry: Entry) =>
 	`/${entry.data.kind === 'project' ? 'projects' : 'writing'}/${entry.id}`;
 
-/** "stack · reach · stars", unless the entry sets its own facts line. */
-export const factsLine = (p: Entry) =>
-	p.data.facts ??
-	[
-		...p.data.stack,
-		p.data.reach,
-		p.data.stars ? `${p.data.stars} stars` : undefined,
-	]
-		.filter(Boolean)
-		.join(' · ');
+/** How a project's `href` reads in its facts list: GitHub as owner/name. */
+export const hrefFact = (href: string) => {
+	const url = new URL(href);
+	const path = url.pathname.replace(/\/$/, '');
+	return url.hostname === 'github.com'
+		? { k: 'github', v: path.slice(1), code: true }
+		: { k: 'link', v: url.hostname.replace(/^www\./, '') + path, code: false };
+};
+
+/** The stack, as the grey line under each project on /projects. */
+export const factsLine = (p: Entry) => p.data.stack.join(', ');
 
 /** Reading time at 230 words per minute, ignoring code, tags and imports. */
 export const readingMinutes = (body = '') => {

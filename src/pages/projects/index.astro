@@ -2,11 +2,9 @@
 import IndexLayout from '../../layouts/IndexLayout.astro';
 import ProjectRow from '../../components/ProjectRow.astro';
 import SectionLabel from '../../components/SectionLabel.astro';
-import { entryUrl, getProjects, SITE } from '../../lib/site';
+import { getOtherProjects, getProjects, SITE } from '../../lib/site';
 
-const projects = await getProjects();
-const main = projects.filter((p) => !p.data.minor);
-const minor = projects.filter((p) => p.data.minor);
+const [main, minor] = await Promise.all([getProjects(), getOtherProjects()]);
 ---
 
 <IndexLayout
@@ -29,12 +27,19 @@ const minor = projects.filter((p) => p.data.minor);
 	{
 		minor.length > 0 && (
 			<section class="section" aria-labelledby="h-small">
-				<SectionLabel id="h-small">Smaller things</SectionLabel>
+				<SectionLabel id="h-small">Other stuff</SectionLabel>
 				<ul class="plain-list">
 					{minor.map((p) => (
 						<li class="small-row">
-							<a class="name" href={entryUrl(p)}>
-								{p.data.title}
+							<a class="name" href={p.data.href}>
+								{p.data.title.replace(/\S+$/, '')}
+								<span class="last">
+									{p.data.title.match(/\S+$/)?.[0]}
+									<svg class="out" viewBox="0 0 16 16" aria-hidden="true">
+										<path d="M5 11 11 5M6 5h5v5" />
+									</svg>
+								</span>
+								<span class="visually-hidden">(external link)</span>
 							</a>
 							<span class="desc">{p.data.description}</span>
 						</li>
@@ -55,7 +60,7 @@ const minor = projects.filter((p) => p.data.minor);
 	}
 
 	.name {
-		flex: 0 0 180px;
+		flex: 0 0 200px;
 		font-weight: 600;
 		text-decoration: none;
 	}
@@ -63,6 +68,28 @@ const minor = projects.filter((p) => p.data.minor);
 	.name:hover {
 		text-decoration: underline;
 		text-decoration-color: var(--ink);
+	}
+
+	/* Keeps the arrow on the same line as the title's last word. */
+	.last {
+		white-space: nowrap;
+	}
+
+	.out {
+		display: inline-block; /* global.css makes svg block */
+		width: 0.7em;
+		height: 0.7em;
+		margin-left: 4px;
+		vertical-align: 0.05em;
+		fill: none;
+		stroke: var(--muted);
+		stroke-width: 1.75;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.name:hover .out {
+		stroke: var(--ink);
 	}
 
 	.desc {

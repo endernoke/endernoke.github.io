@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
+import { isExternal, noteParts } from '../lib/links';
 import DotField from '../components/DotField.astro';
 import Figure from '../components/Figure.astro';
 import SiteFooter from '../components/SiteFooter.astro';
@@ -11,6 +12,7 @@ import {
 	formatLong,
 	getPosts,
 	getProjects,
+	hrefFact,
 	isoDate,
 	readingMinutes,
 	SITE,
@@ -33,10 +35,7 @@ const related = d.related
 	.filter((e): e is Entry => Boolean(e));
 
 // Next: the following (older) entry, wrapping round for projects.
-// Projects cycle within their own group (main or "Smaller things").
-const siblings = isPost
-	? posts
-	: projects.filter((p) => p.data.minor === d.minor);
+const siblings = isPost ? posts : projects;
 const index = siblings.findIndex((e) => e.id === entry.id);
 const next = isPost
 	? siblings[index + 1]
@@ -46,6 +45,8 @@ const next = isPost
 
 const relatedProject = related.find((e) => e.data.kind === 'project');
 const relatedPosts = related.filter((e) => e.data.kind === 'post');
+
+const link = d.href ? hrefFact(d.href) : undefined;
 
 const author = { '@type': 'Person', name: SITE.name, url: SITE.url };
 const url = new URL(entryUrl(entry), SITE.url).href;
@@ -64,11 +65,11 @@ const jsonLd = isPost
 			'@context': 'https://schema.org',
 			'@type': 'CreativeWork',
 			name: d.title,
-			description: d.lede ?? d.description,
+			description: d.description,
 			dateCreated: isoDate(d.date),
 			url,
 			author,
-			...(d.repo && { codeRepository: `https://github.com/${d.repo}` }),
+			...(link?.code && { codeRepository: d.href }),
 		};
 
 // The hero is 16:10; much wider or taller images keep their own shape
@@ -82,7 +83,6 @@ const facts = isPost
 			{ k: 'year', v: String(d.date.getUTCFullYear()) },
 			{ k: 'with', v: d.with },
 			{ k: 'built with', v: d.stack.join(', ') || undefined },
-			{ k: 'used by', v: d.reach },
 		].filter((f) => f.v);
 ---
 
@@ -119,7 +119,7 @@ const facts = isPost
 									<a href="/projects">projects</a> / {entry.id}
 								</p>
 								<h1 class="project-title">{d.title}</h1>
-								<p class="lede">{d.lede ?? d.description}</p>
+								<p class="lede">{d.description}</p>
 							</header>
 						)
 					}
@@ -130,41 +130,27 @@ const facts = isPost
 								{facts.map((f) => (
 									<>
 										<dt>{f.k}</dt>
-										<dd>{f.v}</dd>
+										<dd>
+											{noteParts(f.v!).map(({ text, href }) =>
+												href ? (
+													<a
+														href={href}
+														rel={isExternal(href) ? 'external' : undefined}
+													>
+														{text}
+													</a>
+												) : (
+													text
+												),
+											)}
+										</dd>
 									</>
 								))}
-								{d.repo && (
+								{link && (
 									<>
-										<dt>github</dt>
+										<dt>{link.k}</dt>
 										<dd>
-											<a href={`https://github.com/${d.repo}`}>{d.repo}</a>
-											{d.stars && ` · ${d.stars} stars`}
-										</dd>
-									</>
-								)}
-								{d.links.length > 0 && (
-									<>
-										<dt>install</dt>
-										<dd>
-											{d.links.map((l, i) => (
-												<>
-													{i > 0 && ' · '}
-													<a href={l.href}>{l.label}</a>
-												</>
-											))}
-										</dd>
-									</>
-								)}
-								{d.elsewhere.length > 0 && (
-									<>
-										<dt>elsewhere</dt>
-										<dd>
-											{d.elsewhere.map((l, i) => (
-												<>
-													{i > 0 && ' · '}
-													<a href={l.href}>{l.label}</a>
-												</>
-											))}
+											<a href={d.href}>{link.v}</a>
 										</dd>
 									</>
 								)}

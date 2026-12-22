@@ -9,7 +9,7 @@ interface Props {
 }
 
 const { project, variant = 'index' } = Astro.props;
-const { title, date, description, blurb } = project.data;
+const { title, date, description } = project.data;
 const home = variant === 'home';
 const facts = home ? '' : factsLine(project);
 ---
@@ -23,7 +23,7 @@ const facts = home ? '' : factsLine(project);
 				>{date.getUTCFullYear()}</time
 			>
 		</span>
-		<span class="desc">{home ? (blurb ?? description) : description}</span>
+		<span class="desc">{description}</span>
 		{facts && <span class="facts">{facts}</span>}
 	</div>
 </li>

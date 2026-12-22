@@ -77,17 +77,3 @@ export const markerStyle = ({ latitude, longitude }: Place) => {
 	const { x, y } = project(latitude, longitude, { width: 100, height: 100 });
 	return `--marker-x: ${x}%; --marker-y: ${y}%;`;
 };
-
-export type NotePart = { text: string; href?: string };
-
-/** Splits a note into plain text and `[text](href)` link parts. */
-export const noteParts = (note: string): NotePart[] =>
-	note
-		.split(/(\[[^\]]+\]\([^)\s]+\))/)
-		.filter(Boolean)
-		.map((part) => {
-			const match = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(part);
-			return match ? { text: match[1], href: match[2] } : { text: part };
-		});
-
-export const isExternal = (href: string) => /^https?:\/\//.test(href);

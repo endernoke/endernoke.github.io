@@ -2,7 +2,8 @@
 // A note in a place card: a few sentences that can hold `[text](href)` links,
 // plus an optional link line underneath. `caption` is a photo's note, set
 // under the photo as its figcaption; `body` is the place's own note.
-import { isExternal, noteParts, type Link } from '../../lib/map/places';
+import { isExternal, noteParts } from '../../lib/links';
+import type { Link } from '../../lib/map/places';
 
 interface Props {
 	id: string;

@@ -7,31 +7,32 @@ const link = z.object({ label: z.string(), href: z.string().url() });
 const entries = defineCollection({
 	loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/entries' }),
 	schema: ({ image }) =>
-		z.object({
-			title: z.string(),
-			description: z.string(), // dek / one-line description
-			date: z.coerce.date(),
-			kind: z.enum(['project', 'post']),
-			featured: z.boolean().default(false), // shown on Home
-			minor: z.boolean().default(false), // projects: "Smaller things"
-			draft: z.boolean().default(false),
-			image: image().optional(),
-			imageAlt: z.string().optional(),
-			imageCaption: z.string().optional(), // shown under the hero image
-			related: z.array(z.string()).default([]),
-			tags: z.array(z.string()).default([]), // kept for data; not shown
-			// projects only
-			blurb: z.string().optional(), // shorter Home description; falls back to description
-			lede: z.string().optional(),
-			stack: z.array(z.string()).default([]),
-			with: z.string().optional(), // collaborators
-			reach: z.string().optional(), // e.g. "~50,000 people in 70+ countries"
-			repo: z.string().optional(), // owner/name
-			stars: z.string().optional(), // e.g. "2.2k"
-			links: z.array(link).default([]),
-			elsewhere: z.array(link).default([]),
-			facts: z.string().optional(), // override for the /projects facts line
-		}),
+		z
+			.object({
+				title: z.string(),
+				description: z.string(), // dek / one-line description
+				date: z.coerce.date(),
+				kind: z.enum(['project', 'post']),
+				featured: z.boolean().default(false), // shown on Home
+				// projects: listed under "Other stuff", with no page of their own;
+				// the title links to `href` instead.
+				minor: z.boolean().default(false),
+				draft: z.boolean().default(false),
+				image: image().optional(),
+				imageAlt: z.string().optional(),
+				imageCaption: z.string().optional(), // shown under the hero image
+				related: z.array(z.string()).default([]),
+				// projects only
+				stack: z.array(z.string()).default([]),
+				// collaborators; may hold `[text](href)` links, e.g.
+				// "[George](https://example.com) and faithful georgists at [Wise Nonsense](https://instagram.com/wise_nonsense)"
+				with: z.string().optional(),
+				href: z.string().url().optional(), // the project's home: repo or site
+			})
+			.refine((d) => !d.minor || d.href, {
+				message: 'minor projects need an href',
+				path: ['href'],
+			}),
 });
 
 const pages = defineCollection({
